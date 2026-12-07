@@ -210,13 +210,13 @@ class TestRunMethod:
         events = []
         seen = []
 
-        def slow_write_marker(port):
+        def slow_write_marker(port, **kwargs):
             seen.append(run_marker.published_listeners(port))
             events.append("write-start")
             # flake-ok: pre-existing sleep inside the slow marker-write stub, moved verbatim; tracked for a de-flake pass
             # nosemgrep: kirocrew.test-sleep-as-barrier -- stub that simulates a slow write, moved verbatim; tracked for a de-flake pass
             time.sleep(0.05)
-            original_write_marker(port)
+            original_write_marker(port, **kwargs)
             events.append("write-end")
 
         original_clear_marker = run_marker.clear_marker
@@ -311,7 +311,7 @@ class TestRunMethod:
         original_clear_marker = run_marker.clear_marker
         original_clear_late = run_marker.clear_late_marker_write
 
-        def stalled_write_marker(port):
+        def stalled_write_marker(port, **kwargs):
             events.append("write-start")
             write_started.set()
             # Held until the finally below releases it, so the shutdown finds the
@@ -321,7 +321,7 @@ class TestRunMethod:
             # arrives), and the finally always releases it.
             # flake-ok: pre-existing unbounded stall the finally always releases, moved verbatim; tracked for a de-flake pass
             stall.wait()
-            original_write_marker(port)  # late write republishes the marker
+            original_write_marker(port, **kwargs)  # late write republishes the marker
             events.append("write-end")
 
         def recording_clear_marker(port):
